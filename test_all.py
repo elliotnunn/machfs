@@ -24,6 +24,16 @@ def test_roundtrip():
     assert copies[1] == copies[2]
     assert f.data in copies[-1]
 
+def test_volume_name_roundtrip():
+    h = Volume()
+    h.name = 'My Disk'
+    h['a file'] = File()
+
+    h2 = Volume()
+    h2.read(h.write(800*1024))
+
+    assert h2.name == 'My Disk'
+
 def test_macos_mount():
     h = Volume()
     h.name = 'ElmoTest'
