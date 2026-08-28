@@ -268,6 +268,7 @@ class Volume(AbstractFolder):
                 childlist.append((ckrParID, ckrCName, f))
 
                 f.crdate, f.mddate, f.bkdate = dirCrDat, dirMdDat, dirBkDat
+                f.flags, f.x, f.y = struct.unpack_from('>HHH', dirUsrInfo, 8)
 
             elif datatype == 'file':
                 filFlags, filTyp, filUsrWds, filFlNum, \
@@ -551,7 +552,8 @@ class Volume(AbstractFolder):
                 dirVal = len(wrap.of)
                 dirDirID = wrap.cnid
                 dirCrDat, dirMdDat, dirBkDat = obj.crdate, obj.mddate, obj.bkdate
-                dirUsrInfo = bytes(16)
+                dirUsrInfo = struct.pack('>8xHHH2x',
+                    getattr(obj, 'flags', 0), getattr(obj, 'x', 0), getattr(obj, 'y', 0))
                 dirFndrInfo = bytes(16)
                 mainrec_val = struct.pack('>BxHHLLLL16s16sxxxxxxxxxxxxxxxx',
                     cdrType, dirFlags, dirVal, dirDirID,

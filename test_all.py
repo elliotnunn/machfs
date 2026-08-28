@@ -24,6 +24,21 @@ def test_roundtrip():
     assert copies[1] == copies[2]
     assert f.data in copies[-1]
 
+def test_folder_finder_info_roundtrip():
+    h = Volume()
+    f = Folder()
+    f.flags = 0x0100
+    f.x = 40
+    f.y = 96
+    h['a folder'] = f
+
+    h2 = Volume()
+    h2.read(h.write(800*1024))
+
+    assert h2['a folder'].flags == 0x0100
+    assert h2['a folder'].x == 40
+    assert h2['a folder'].y == 96
+
 def test_macos_mount():
     h = Volume()
     h.name = 'ElmoTest'
