@@ -1,4 +1,5 @@
 from machfs import *
+from macresources import Resource, make_file
 import os
 import time
 
@@ -23,6 +24,31 @@ def test_roundtrip():
     assert copies[0] == copies[1]
     assert copies[1] == copies[2]
     assert f.data in copies[-1]
+
+def test_bootblock_name_null_padded():
+    h = Volume()
+    sf = Folder()
+    h['System Folder'] = sf
+
+    sysfile = File()
+    sysfile.type = b'zsys'
+    sysfile.rsrc = make_file([Resource(b'boot', 1, data=bytes(1024))])
+    sf['System'] = sysfile
+
+    fndrfile = File()
+    fndrfile.type = b'FNDR'
+    sf['Finder'] = fndrfile
+
+    bootblock = h.write(800*1024)[:1024]
+
+    # System name lives at 0x0A, Finder name at 0x1A, each a 16-byte
+    # Pascal-string field; classic Mac OS ROMs expect the unused tail to
+    # be null, not space, padded.
+    for offset in (0x0A, 0x1A):
+        length = bootblock[offset]
+        assert length > 0
+        tail = bootblock[offset+1+length:offset+16]
+        assert tail == b'\x00' * len(tail)
 
 def test_macos_mount():
     h = Volume()
