@@ -217,6 +217,7 @@ class Volume(AbstractFolder):
         = struct.unpack_from('>2sLLHHHHHLLHLH28pLHLLLHLL32sHHHL12sL12s', from_volume, 1024)
 
         self.crdate, self.mddate, self.bkdate = drCrDate, drLsMod, drVolBkUp
+        self.name = drVN.decode('mac_roman')
 
         block2offset = lambda block: 512*drAlBlSt + drAlBlkSiz*block
         getextents = lambda extents: b''.join(from_volume[block2offset(firstblk):block2offset(firstblk+blkcnt)] for (firstblk, blkcnt) in extents)
