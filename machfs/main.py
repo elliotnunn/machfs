@@ -96,7 +96,7 @@ def _encode_name(name, kind='file'):
 
 
 def _bb_name(name):
-    return bitmanip.pstring(_encode_name(name)).ljust(16)
+    return bitmanip.pstring(_encode_name(name)).ljust(16, b'\x00')
 
 
 def _common_prefix(*tuples):
